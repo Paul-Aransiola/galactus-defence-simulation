@@ -1,6 +1,9 @@
 # Placeholder for hero and saboteur AI decision logic
 
 
+from ai.pathfinding import a_star
+
+
 def hero_decision(hero, grid, bridges, threats):
     # Advanced AI: prioritize damaged bridges, avoid threats, recharge if low
     if hero.energy < 20:
@@ -12,21 +15,41 @@ def hero_decision(hero, grid, bridges, threats):
                     hq_cell = cell
                     break
         if hq_cell:
-            return ("move", hq_cell.x, hq_cell.y)
+            path = a_star((hero.x, hero.y), (hq_cell.x, hq_cell.y), grid)
+            if path and len(path) > 1:
+                return ("move", path[1][0], path[1][1])
     # Avoid threats (Silver Surfer, Galactus)
     threat_cells = [(t.x, t.y) for t in threats]
+    # Threat prediction for Reed Richards: avoid predicted threat next step
+    if hasattr(hero, "abilities") and "predict_threats" in hero.abilities and threats:
+        # Predict threat next move (assume threats move toward bridges)
+        predicted = []
+        for t in threats:
+            if hasattr(t, "target_bridge") and t.target_bridge:
+                tx, ty = t.target_bridge.x, t.target_bridge.y
+                dx = tx - t.x
+                dy = ty - t.y
+                px, py = (
+                    t.x + (1 if dx > 0 else -1 if dx < 0 else 0),
+                    t.y + (1 if dy > 0 else -1 if dy < 0 else 0),
+                )
+                predicted.append((px % grid.width, py % grid.height))
+        threat_cells += predicted
     # Find bridges that need multiple heroes (simulate complex repairs)
     complex_bridges = [b for b in bridges if b.damaged and b.energy < 50]
     if complex_bridges:
         # Collaborate: move to same bridge as another hero if not already there
         for b in complex_bridges:
-            for teammate in [
-                h
-                for h in grid.cells[b.x][b.y].entity
-                if hasattr(h, "name") and h.name != hero.name
-            ]:
-                if teammate:
-                    return ("move", b.x, b.y)
+            # If another hero is present, move to help
+            cell = grid.get_cell(b.x, b.y)
+            if (
+                cell.entity
+                and hasattr(cell.entity, "name")
+                and cell.entity.name != hero.name
+            ):
+                path = a_star((hero.x, hero.y), (b.x, b.y), grid)
+                if path and len(path) > 1:
+                    return ("move", path[1][0], path[1][1])
     # Find nearest safe bridge
     safe_bridges = [
         b
@@ -35,7 +58,9 @@ def hero_decision(hero, grid, bridges, threats):
     ]
     if safe_bridges:
         target = min(safe_bridges, key=lambda b: abs(b.x - hero.x) + abs(b.y - hero.y))
-        return ("move", target.x, target.y)
+        path = a_star((hero.x, hero.y), (target.x, target.y), grid)
+        if path and len(path) > 1:
+            return ("move", path[1][0], path[1][1])
     # If no safe bridges, help teammate or recharge
     return ("wait",)
 
@@ -64,6 +89,10 @@ def surfer_decision(surfer, grid, bridges):
                 ]
                 if empties:
                     cell = empties[0]
-                    return ("move", cell.x, cell.y)
-        return ("move", target.x, target.y)
+                    path = a_star((surfer.x, surfer.y), (cell.x, cell.y), grid)
+                    if path and len(path) > 1:
+                        return ("move", path[1][0], path[1][1])
+        path = a_star((surfer.x, surfer.y), (target.x, target.y), grid)
+        if path and len(path) > 1:
+            return ("move", path[1][0], path[1][1])
     return ("wait",)

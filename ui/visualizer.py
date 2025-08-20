@@ -27,6 +27,12 @@ class Visualizer:
         self.canvas.pack()
         self.status_label = tk.Label(self.root, text="Turn: 0")
         self.status_label.pack()
+        self.stats_label = tk.Label(self.root, text="")
+        self.stats_label.pack()
+        self.log_text = tk.Text(
+            self.root, height=8, width=60, state="disabled", bg="#f0f0f0"
+        )
+        self.log_text.pack()
         self.running = False
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         self.create_controls()
@@ -85,10 +91,21 @@ class Visualizer:
                         font=("Arial", 7, "bold"),
                     )
         self.status_label.config(text=f"Turn: {self.sim.turn}")
+        # Update stats
+        n_heroes = len(self.sim.heroes)
+        n_bridges = len(self.sim.bridges)
+        n_complete = sum(1 for b in self.sim.bridges if b.complete)
+        n_damaged = sum(1 for b in self.sim.bridges if b.damaged)
+        n_surfer = 1 if self.sim.surfer else 0
+        n_galactus = 1 if self.sim.galactus else 0
+        self.stats_label.config(
+            text=f"Heroes: {n_heroes} | Bridges: {n_bridges} (Complete: {n_complete}, Damaged: {n_damaged}) | Surfer: {n_surfer} | Galactus: {n_galactus}"
+        )
 
     def step(self):
         status = self.sim.step()
         self.draw()
+        self.log(f"Turn {self.sim.turn}: {status}")
         if status != "Continue":
             self.status_label.config(text=status)
             self.running = False
@@ -101,11 +118,18 @@ class Visualizer:
         if self.running:
             status = self.sim.step()
             self.draw()
+            self.log(f"Turn {self.sim.turn}: {status}")
             if status == "Continue":
                 self.root.after(300, self._run_loop)
             else:
                 self.status_label.config(text=status)
                 self.running = False
+
+    def log(self, msg):
+        self.log_text.config(state="normal")
+        self.log_text.insert("end", msg + "\n")
+        self.log_text.see("end")
+        self.log_text.config(state="disabled")
 
     def stop(self):
         self.running = False
