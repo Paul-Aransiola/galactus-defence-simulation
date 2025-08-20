@@ -18,6 +18,26 @@ class TestHero(unittest.TestCase):
         self.assertEqual(self.reed.energy, 70)
         self.assertEqual(self.sue.energy, 80)
 
+    def test_hero_scan(self):
+        # Place a bridge near Reed
+        from core.bridge import Bridge
+        bridge = Bridge(1, 0)
+        self.grid.set_cell(1, 0, 1, bridge)
+        scanned = self.reed.scan(self.grid, radius=1)
+        found = any(cell.cell_type.name == 'BRIDGE' for cell in scanned)
+        self.assertTrue(found)
+
+    def test_hero_recharge(self):
+        self.reed.energy = 0
+        self.reed.recharge(50)
+        self.assertEqual(self.reed.energy, 50)
+        self.assertTrue(self.reed.active)
+
+    def test_hero_no_energy(self):
+        self.johnny.energy = 0
+        moved = self.johnny.move(1, 0, self.grid)
+        self.assertFalse(moved)
+
 
 if __name__ == "__main__":
     unittest.main()
