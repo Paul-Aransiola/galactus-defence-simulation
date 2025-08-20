@@ -30,6 +30,8 @@ class Grid:
 
     def set_cell(self, x, y, cell_type, entity=None):
         cell = self.get_cell(x, y)
+        if isinstance(cell_type, str):
+            cell_type = CellType[cell_type]
         cell.cell_type = cell_type
         cell.entity = entity
 

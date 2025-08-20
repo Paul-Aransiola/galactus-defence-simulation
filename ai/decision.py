@@ -1,6 +1,3 @@
-# Placeholder for hero and saboteur AI decision logic
-
-
 from ai.pathfinding import a_star
 
 

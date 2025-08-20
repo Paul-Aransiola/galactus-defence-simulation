@@ -26,6 +26,7 @@ class Simulation:
         self.turn = 0
         self.surfer_appears = 5
         self.galactus_appears = 10
+        self.public_sentiment = 1.0  # 1.0 = max support, 0.0 = chaos
 
     def init_grid(self, num_bridges):
         # Place HQ
@@ -44,6 +45,13 @@ class Simulation:
 
     def step(self):
         self.turn += 1
+        # Simulate public sentiment: drops if bridges are damaged, rises if bridges are repaired
+        n_damaged = sum(1 for b in self.bridges if b.damaged)
+        n_complete = sum(1 for b in self.bridges if b.complete)
+        if n_damaged > 0:
+            self.public_sentiment = max(0.0, self.public_sentiment - 0.05 * n_damaged)
+        if n_complete > 0:
+            self.public_sentiment = min(1.0, self.public_sentiment + 0.01 * n_complete)
         # Gather threats for AI
         threats = []
         if self.surfer:
@@ -73,9 +81,10 @@ class Simulation:
                     ):
                         if hasattr(hero, "repair"):
                             b.repair(20)
-                # Recharge if at HQ
+                # Recharge if at HQ, recharge amount depends on sentiment
                 if (hero.x, hero.y) == self.hq:
-                    hero.recharge(40)
+                    recharge_amt = int(40 * self.public_sentiment)
+                    hero.recharge(recharge_amt)
             self.grid.set_cell(hero.x, hero.y, CellType.HERO, hero)
         # Silver Surfer appears
         if self.turn == self.surfer_appears:

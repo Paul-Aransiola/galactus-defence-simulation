@@ -1,6 +1,3 @@
-# Placeholder for A* or other pathfinding algorithms
-
-
 def a_star(start, goal, grid):
     # A* pathfinding for grid
     from heapq import heappush, heappop
@@ -36,4 +33,4 @@ def a_star(start, goal, grid):
                 g_score[neighbor] = tentative_g
                 f_score[neighbor] = tentative_g + heuristic(neighbor, goal)
                 heappush(open_set, (f_score[neighbor], neighbor))
-    return None  # No path found
+    return None
