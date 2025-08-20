@@ -85,9 +85,14 @@ class Visualizer:
         x = event.x // CELL_SIZE
         y = event.y // CELL_SIZE
         if self.selected_hero:
+            # Decrement energy for movement
+            if self.selected_hero.energy > 0:
+                self.selected_hero.energy -= 1
             self.selected_hero.x, self.selected_hero.y = x, y
             self.sim.grid.set_cell(x, y, "HERO", self.selected_hero)
-            self.log(f"Moved {self.selected_hero.name} to ({x},{y})")
+            self.log(
+                f"Moved {self.selected_hero.name} to ({x},{y}), energy now {self.selected_hero.energy}"
+            )
             self.draw()
         self.canvas.bind("<Button-1>", self.on_canvas_click)
 
@@ -200,7 +205,6 @@ class Visualizer:
         self.draw()
 
     def spawn_threat(self):
-
         cell = self.sim.grid.random_empty_cell()
         if not cell:
             self.log("No empty cell to spawn threat.")

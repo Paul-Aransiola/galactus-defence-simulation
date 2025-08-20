@@ -65,9 +65,20 @@ python main.py
 
 ### 3. Run Unit Tests
 
+To run all tests with Python's built-in unittest:
+
 ```sh
-pytest tests/
+python -m unittest discover -s tests
 ```
+
+To run a specific test file:
+
+```sh
+python -m unittest tests/test_grid.py
+python -m unittest tests/test_hero.py
+```
+
+No need for pytest—your test files are compatible with standard unittest.
 
 ## Controls and Legend
 
