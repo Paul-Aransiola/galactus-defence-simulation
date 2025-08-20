@@ -1,9 +1,11 @@
 from .grid import Grid, CellType
 from .hero import ReedRichards, SueStorm, JohnnyStorm, BenGrimm
+
 from .bridge import Bridge
 from .silver_surfer import SilverSurfer
 from .galactus import Galactus
 import random
+from ai.decision import hero_decision, surfer_decision
 
 
 class Simulation:
@@ -42,25 +44,35 @@ class Simulation:
 
     def step(self):
         self.turn += 1
-        # Heroes act
+        # Gather threats for AI
+        threats = []
+        if self.surfer:
+            threats.append(self.surfer)
+        if self.galactus:
+            threats.append(self.galactus)
+        # Heroes act with AI
         for hero in self.heroes:
             if hero.energy > 0:
-                # Find nearest damaged/incomplete bridge
-                targets = [b for b in self.bridges if b.damaged or not b.complete]
-                if targets:
-                    target = min(
-                        targets, key=lambda b: abs(b.x - hero.x) + abs(b.y - hero.y)
-                    )
-                    dx = target.x - hero.x
-                    dy = target.y - hero.y
+                action = hero_decision(hero, self.grid, self.bridges, threats)
+                if action[0] == "move":
+                    tx, ty = action[1], action[2]
+                    dx = tx - hero.x
+                    dy = ty - hero.y
                     if abs(dx) > abs(dy):
                         hero.move(1 if dx > 0 else -1, 0, self.grid)
                     elif dy != 0:
                         hero.move(0, 1 if dy > 0 else -1, self.grid)
-                    # Repair if on bridge
-                    if hero.x == target.x and hero.y == target.y:
+                elif action[0] == "wait":
+                    pass
+                # Repair if on bridge
+                for b in self.bridges:
+                    if (
+                        hero.x == b.x
+                        and hero.y == b.y
+                        and (b.damaged or not b.complete)
+                    ):
                         if hasattr(hero, "repair"):
-                            target.repair(20)
+                            b.repair(20)
                 # Recharge if at HQ
                 if (hero.x, hero.y) == self.hq:
                     hero.recharge(40)
@@ -72,20 +84,25 @@ class Simulation:
             self.grid.set_cell(cell.x, cell.y, CellType.SILVER_SURFER, self.surfer)
         if self.surfer:
             if not self.surfer.retreating:
-                self.surfer.select_target(self.bridges)
-                if self.surfer.target_bridge:
-                    dx = self.surfer.target_bridge.x - self.surfer.x
-                    dy = self.surfer.target_bridge.y - self.surfer.y
+                action = surfer_decision(self.surfer, self.grid, self.bridges)
+                if action[0] == "move":
+                    tx, ty = action[1], action[2]
+                    dx = tx - self.surfer.x
+                    dy = ty - self.surfer.y
                     if abs(dx) > abs(dy):
                         self.surfer.move(1 if dx > 0 else -1, 0, self.grid)
                     elif dy != 0:
                         self.surfer.move(0, 1 if dy > 0 else -1, self.grid)
                     # Sabotage if on bridge
-                    if (
-                        self.surfer.x == self.surfer.target_bridge.x
-                        and self.surfer.y == self.surfer.target_bridge.y
-                    ):
-                        self.surfer.sabotage(self.surfer.target_bridge)
+                    for b in self.bridges:
+                        if (
+                            self.surfer.x == b.x
+                            and self.surfer.y == b.y
+                            and not b.complete
+                        ):
+                            self.surfer.sabotage(b)
+                elif action[0] == "wait":
+                    pass
             else:
                 self.surfer.recover()
             self.grid.set_cell(
