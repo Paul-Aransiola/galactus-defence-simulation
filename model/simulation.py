@@ -4,7 +4,9 @@ from .bridge import Bridge
 from .silver_surfer import SilverSurfer
 from .galactus import Galactus
 from .decision import hero_decision, surfer_decision
+from .performance_tracker import PerformanceTracker
 import random
+import time
 
 
 class Simulation:
@@ -19,6 +21,10 @@ class Simulation:
         self.bridges = []
         self.surfer = None
         self.galactus = None
+        
+        # Initialize performance tracker
+        self.tracker = PerformanceTracker()
+        self.simulation_started = False
         self.hq = (width // 2, height // 2)
         self.franklin = (random.randint(0, width - 1), random.randint(0, height - 1))
         self.init_grid(num_bridges)
@@ -43,6 +49,9 @@ class Simulation:
             self.grid.set_cell(hero.x, hero.y, CellType.HERO, hero)
 
     def step(self):
+        # Start performance tracking for this step
+        step_start_time = self.tracker.start_timer('step_duration')
+        
         self.turn += 1
         # Simulate public sentiment: drops if bridges are damaged, rises if bridges are repaired
         n_damaged = sum(1 for b in self.bridges if b.damaged)
@@ -51,6 +60,15 @@ class Simulation:
             self.public_sentiment = max(0.0, self.public_sentiment - 0.05 * n_damaged)
         if n_complete > 0:
             self.public_sentiment = min(1.0, self.public_sentiment + 0.01 * n_complete)
+        
+        # Track current metrics
+        self.tracker.record_turn_metrics(
+            turn=self.turn,
+            heroes_active=len([h for h in self.heroes if h.energy > 0]),
+            bridges_intact=n_complete,
+            bridges_damaged=n_damaged,
+            public_sentiment=self.public_sentiment
+        )
         # Gather threats for AI
         threats = []
         if self.surfer:
@@ -130,8 +148,15 @@ class Simulation:
                 self.galactus.x, self.galactus.y, CellType.GALACTUS, self.galactus
             )
         # Check win/lose
+        result = "Continue"
         if all(b.complete for b in self.bridges):
-            return "Mission Success: All bridges complete!"
-        if self.galactus and (self.galactus.x, self.galactus.y) == self.franklin:
-            return "Mission Failed: Galactus reached Franklin!"
-        return "Continue"
+            result = "Mission Success: All bridges complete!"
+            self.tracker.save_metrics(f"performance_metrics_success_turn_{self.turn}.json")
+        elif self.galactus and (self.galactus.x, self.galactus.y) == self.franklin:
+            result = "Mission Failed: Galactus reached Franklin!"
+            self.tracker.save_metrics(f"performance_metrics_failure_turn_{self.turn}.json")
+        
+        # End performance tracking for this step
+        self.tracker.end_timer('step_duration', step_start_time)
+        
+        return result
