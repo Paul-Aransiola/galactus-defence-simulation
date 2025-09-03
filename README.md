@@ -25,7 +25,8 @@ galactus_defence/
 │   ├── config.py      # Configuration settings
 │   └── simulator.py   # Simulation orchestration
 ├── tests/             # Unit tests
-├── docs/              # Documentation and diagrams
+├── docs/              # UML diagram
+└── performance_metrics.py     # performance metrics logic
 └── main.py            # Single entry point
 ```
 
@@ -41,6 +42,7 @@ galactus_defence/
 - **Energy Management**: Strategic resource allocation and movement costs
 - **Real-time Controls**: Interactive placement, commands, and dynamic events
 - **Comprehensive Testing**: Full unit test coverage for core logic
+- **Performance metrics**: Analysis of system performance
 
 ## Installing Dependencies
 
