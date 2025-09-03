@@ -2,7 +2,29 @@
 
 ## Overview
 
-This project simulates Earth's planetary defence against Galactus using a modular, object-oriented Python codebase. It features a toroidal 2D grid, autonomous heroes, saboteur and cosmic threat AI, and a rich interactive simulation UI.
+This project simulates Earth's planetary defence against Galactus using a modular, object-oriented Python codebase following the MVC (Model-View-Controller) architecture pattern. It features a toroidal 2D grid, autonomous heroes, saboteur and cosmic threat AI, and a rich interactive simulation UI.
+
+## Architecture
+
+The project follows the MVC design pattern:
+
+- **Model** (`model/`): Contains all entity logic, AI decision-making, pathfinding, and game state
+  - `entity.py` - Base entity class
+  - `hero.py` - Hero classes (Fantastic Four)
+  - `galactus.py` - Main threat entity
+  - `silver_surfer.py` - Herald entity
+  - `bridge.py` - Infrastructure entities
+  - `grid.py` - Grid system and toroidal logic
+  - `simulation.py` - Core simulation state management
+  - `decision.py` - AI decision-making logic
+  - `pathfinding.py` - A* pathfinding algorithm
+
+- **View** (`view/`): Contains GUI and visualization components
+  - `gui.py` - Tkinter-based graphical user interface
+
+- **Controller** (`controller/`): Contains simulation orchestration and configuration
+  - `simulator.py` - Main simulation controller
+  - `config.py` - Configuration settings and constants
 
 ## Features
 
@@ -42,10 +64,8 @@ This project simulates Earth's planetary defence against Galactus using a modula
 
 ## Running the Simulation
 
-### 1. Start the Interactive UI
-
 ```sh
-python main_gui.py
+python main.py
 ```
 
 - Place bridges and heroes by clicking on the grid as prompted.

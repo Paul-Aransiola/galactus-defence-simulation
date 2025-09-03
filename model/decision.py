@@ -1,4 +1,4 @@
-from ai.pathfinding import a_star
+from .pathfinding import a_star
 
 
 def hero_decision(hero, grid, bridges, threats):

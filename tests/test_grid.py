@@ -1,5 +1,5 @@
 import unittest
-from core.grid import Grid, CellType
+from model.grid import Grid, CellType
 
 
 class TestGrid(unittest.TestCase):

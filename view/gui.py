@@ -1,14 +1,12 @@
 import tkinter as tk
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-CELL_SIZE = 25
-COLORS = {
-    "EMPTY": "white",
-    "BRIDGE": "orange",
-    "HERO": "blue",
-    "SILVER_SURFER": "silver",
-    "GALACTUS": "purple",
-    "HQ": "green",
-}
+from controller import config
+
+CELL_SIZE = config.CELL_SIZE
+COLORS = config.COLORS
 HERO_COLORS = {
     "Reed Richards": "#1f77b4",
     "Sue Storm": "#2ca02c",
@@ -211,13 +209,13 @@ class Visualizer:
             return
         # Alternate between Silver Surfer and Galactus projection
         if not self.sim.surfer:
-            from core.silver_surfer import SilverSurfer
+            from model.silver_surfer import SilverSurfer
 
             self.sim.surfer = SilverSurfer(cell.x, cell.y)
             self.sim.grid.set_cell(cell.x, cell.y, "SILVER_SURFER", self.sim.surfer)
             self.log(f"Dynamic Event: Silver Surfer spawned at ({cell.x},{cell.y})!")
         elif not self.sim.galactus:
-            from core.galactus import Galactus
+            from model.galactus import Galactus
 
             self.sim.galactus = Galactus(cell.x, cell.y)
             self.sim.grid.set_cell(cell.x, cell.y, "GALACTUS", self.sim.galactus)

@@ -1,6 +1,6 @@
 import unittest
-from core.hero import ReedRichards, SueStorm, JohnnyStorm, BenGrimm
-from core.grid import Grid
+from model.hero import ReedRichards, SueStorm, JohnnyStorm, BenGrimm
+from model.grid import Grid
 
 
 class TestHero(unittest.TestCase):
@@ -20,10 +20,10 @@ class TestHero(unittest.TestCase):
 
     def test_hero_scan(self):
         # Place a bridge near Reed
-        from core.bridge import Bridge
+        from model.bridge import Bridge
 
         bridge = Bridge(1, 0)
-        self.grid.set_cell(1, 0, 1, bridge)
+        self.grid.set_cell(1, 0, "BRIDGE", bridge)
         scanned = self.reed.scan(self.grid, radius=1)
         found = any(cell.cell_type.name == "BRIDGE" for cell in scanned)
         self.assertTrue(found)
